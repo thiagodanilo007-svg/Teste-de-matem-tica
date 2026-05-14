@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado de Matemática: PA - 2º Ano</title>
+    <style>
+        :root {
+            --primary: #6200ee;
+            --success: #2e7d32;
+            --error: #d32f2f;
+            --bg: #f5f5f5;
+            --card: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #quiz-container {
+            background: var(--card);
+            width: 100%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 { color: var(--primary); text-align: center; }
+        
+        .question { display: none; }
+        .question.active { display: block; }
+
+        .options {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+
+        .option {
+            background: #eee;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .option:hover { background: #e0e0e0; }
+
+        .correct { background-color: var(--success) !important; color: white; }
+        .wrong { background-color: var(--error) !important; color: white; }
+
+        #result {
+            display: none;
+            text-align: center;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+
+        #feedback {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 24px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <h1>Simulado de PA</h1>
+    <div id="quiz-body">
+        <div id="question-text" style="font-size: 18px; margin-bottom: 20px;"></div>
+        <div id="options-container" class="options"></div>
+        <div id="feedback"></div>
+    </div>
+
+    <div id="result">
+        <h2>Fim da Prova!</h2>
+        <p id="score-text" style="font-size: 24px;"></p>
+        <button onclick="restartQuiz()">Tentar Novamente</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "Qual a razão da PA (5, 9, 13...)?", options: ["3", "4", "5", "2"], correct: 1 },
+        { q: "Qual o 10º termo da PA (2, 5, 8...)?", options: ["27", "29", "30", "32"], correct: 1 },
+        { q: "Se a razão r > 0, a PA é:", options: ["Constante", "Decrescente", "Crescente", "Nula"], correct: 2 },
+        { q: "Soma dos 5 primeiros termos de (1, 2, 3, 4, 5):", options: ["10", "12", "15", "20"], correct: 2 },
+        { q: "O termo geral da PA é an = a1 + (n-1)*r. Correto?", options: ["Sim", "Não"], correct: 0 }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let canAnswer = true;
+
+    function loadQuestion() {
+        canAnswer = true;
+        const qText = document.getElementById("question-text");
+        const optionsDiv = document.getElementById("options-container");
+        const feedback = document.getElementById("feedback");
+        
+        feedback.innerText = "";
+        optionsDiv.innerHTML = "";
+        
+        const q = questions[currentQuestion];
+        qText.innerText = `${currentQuestion + 1}. ${q.q}`;
+
+        q.options.forEach((opt, index) => {
+            const div = document.createElement("div");
+            div.className = "option";
+            div.innerText = opt;
+            div.onclick = () => checkAnswer(index, div);
+            optionsDiv.appendChild(div);
+        });
+    }
+
+    function checkAnswer(index, element) {
+        if (!canAnswer) return;
+        canAnswer = false;
+
+        const correctIndex = questions[currentQuestion].correct;
+        if (index === correctIndex) {
+            element.classList.add("correct");
+            score++;
+        } else {
+            element.classList.add("wrong");
+            document.querySelectorAll(".option")[correctIndex].classList.add("correct");
+        }
+
+        setTimeout(() => {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }, 1500);
+    }
+
+    function showResult() {
+        document.getElementById("quiz-body").style.display = "none";
+        document.getElementById("result").style.display = "block";
+        document.getElementById("score-text").innerText = `Você acertou ${score} de ${questions.length}!`;
+    }
+
+    function restartQuiz() {
+        currentQuestion = 0;
+        score = 0;
+        document.getElementById("quiz-body").style.display = "block";
+        document.getElementById("result").style.display = "none";
+        loadQuestion();
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>

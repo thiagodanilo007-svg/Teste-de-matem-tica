@@ -3,106 +3,128 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulado de Matemática: PA - 2º Ano</title>
+    <title>Simulado Real: Matemática 2º Ano - PA</title>
     <style>
         :root {
-            --primary: #6200ee;
-            --success: #2e7d32;
-            --error: #d32f2f;
-            --bg: #f5f5f5;
+            --primary: #2962ff;
+            --success: #00c853;
+            --error: #ff1744;
+            --bg: #eceff1;
             --card: #ffffff;
+            --text: #263238;
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Segoe UI', Roboto, sans-serif;
             background-color: var(--bg);
+            color: var(--text);
             display: flex;
             justify-content: center;
             padding: 20px;
+            margin: 0;
         }
 
         #quiz-container {
             background: var(--card);
             width: 100%;
-            max-width: 600px;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 700px;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
         }
 
-        h1 { color: var(--primary); text-align: center; }
+        h1 { color: var(--primary); text-align: center; margin-bottom: 5px; }
+        p.subtitle { text-align: center; color: #607d8b; margin-bottom: 30px; }
         
-        .question { display: none; }
-        .question.active { display: block; }
+        .progress-info { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; }
+        .progress-bar { height: 8px; background: #cfd8dc; border-radius: 4px; margin-bottom: 30px; }
+        #progress-fill { height: 100%; background: var(--primary); width: 0%; transition: 0.4s; border-radius: 4px; }
 
-        .options {
-            list-style: none;
-            padding: 0;
-            margin: 20px 0;
-        }
+        .question-box h2 { font-size: 20px; margin-bottom: 20px; line-height: 1.4; }
 
         .option {
-            background: #eee;
-            margin: 10px 0;
-            padding: 15px;
-            border-radius: 8px;
+            background: #fff;
+            margin: 12px 0;
+            padding: 18px;
+            border-radius: 10px;
             cursor: pointer;
-            transition: 0.3s;
-            border: 2px solid transparent;
+            transition: all 0.2s;
+            border: 2px solid #cfd8dc;
+            display: flex;
+            align-items: center;
         }
 
-        .option:hover { background: #e0e0e0; }
+        .option:hover { border-color: var(--primary); background: #f0f4ff; }
+        .option.selected-correct { background-color: var(--success); color: white; border-color: var(--success); }
+        .option.selected-wrong { background-color: var(--error); color: white; border-color: var(--error); }
+        .option.reveal-correct { border-color: var(--success); background-color: #e8f5e9; }
 
-        .correct { background-color: var(--success) !important; color: white; }
-        .wrong { background-color: var(--error) !important; color: white; }
+        #result { display: none; text-align: center; animation: fadeIn 0.5s; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        #result {
-            display: none;
-            text-align: center;
+        .score-circle {
+            width: 150px; height: 150px; border-radius: 50%; border: 10px solid var(--primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 40px; font-weight: bold; margin: 20px auto;
         }
 
         button {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 12px 25px;
-            border-radius: 5px;
-            cursor: pointer;
-            font-size: 16px;
-            margin-top: 20px;
+            background: var(--primary); color: white; border: none; padding: 15px 40px;
+            border-radius: 30px; cursor: pointer; font-size: 18px; font-weight: bold;
+            box-shadow: 0 4px 10px rgba(41, 98, 255, 0.3); transition: 0.3s;
         }
-
-        #feedback {
-            margin-top: 15px;
-            font-weight: bold;
-            min-height: 24px;
-        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(41, 98, 255, 0.4); }
     </style>
 </head>
 <body>
 
 <div id="quiz-container">
-    <h1>Simulado de PA</h1>
     <div id="quiz-body">
-        <div id="question-text" style="font-size: 18px; margin-bottom: 20px;"></div>
-        <div id="options-container" class="options"></div>
-        <div id="feedback"></div>
+        <h1>Prova de Matemática</h1>
+        <p class="subtitle">Sequências e Progressão Aritmética (PA)</p>
+        
+        <div class="progress-info">
+            <span id="q-count">Questão 1 de 20</span>
+            <span id="q-percent">0%</span>
+        </div>
+        <div class="progress-bar"><div id="progress-fill"></div></div>
+
+        <div class="question-box">
+            <h2 id="question-text">Carregando questão...</h2>
+            <div id="options-container"></div>
+        </div>
     </div>
 
     <div id="result">
-        <h2>Fim da Prova!</h2>
-        <p id="score-text" style="font-size: 24px;"></p>
-        <button onclick="restartQuiz()">Tentar Novamente</button>
+        <h1>Simulado Concluído!</h1>
+        <div class="score-circle" id="final-score">0/20</div>
+        <p id="feedback-msg" style="font-size: 18px; margin-bottom: 30px;"></p>
+        <button onclick="restartQuiz()">Refazer Simulado</button>
     </div>
 </div>
 
 <script>
     const questions = [
-        { q: "Qual a razão da PA (5, 9, 13...)?", options: ["3", "4", "5", "2"], correct: 1 },
-        { q: "Qual o 10º termo da PA (2, 5, 8...)?", options: ["27", "29", "30", "32"], correct: 1 },
-        { q: "Se a razão r > 0, a PA é:", options: ["Constante", "Decrescente", "Crescente", "Nula"], correct: 2 },
-        { q: "Soma dos 5 primeiros termos de (1, 2, 3, 4, 5):", options: ["10", "12", "15", "20"], correct: 2 },
-        { q: "O termo geral da PA é an = a1 + (n-1)*r. Correto?", options: ["Sim", "Não"], correct: 0 }
+        { q: "Qual a razão da PA (5, 8, 11, 14, ...)?", options: ["3", "4", "5", "6", "2"], correct: 0 },
+        { q: "Determine o 10º termo da PA onde a1 = 2 e r = 4.", options: ["36", "40", "38", "42", "44"], correct: 2 },
+        { q: "Qual o valor da soma dos 5 primeiros termos da PA (2, 4, 6, ...)?", options: ["20", "25", "28", "30", "35"], correct: 3 },
+        { q: "Identifique a razão da sequência (20, 15, 10, 5, ...).", options: ["5", "-5", "10", "-10", "0"], correct: 1 },
+        { q: "Em uma PA, se a1 = 10 e a2 = 13, qual o valor de a20?", options: ["64", "61", "70", "73", "67"], correct: 4 },
+        { q: "Quantos termos tem a PA (2, 4, 6, ..., 40)?", options: ["10", "15", "20", "25", "30"], correct: 2 },
+        { q: "Se an = 3n - 1, qual o quinto termo dessa sequência?", options: ["11", "14", "15", "17", "12"], correct: 1 },
+        { q: "A soma dos 10 primeiros termos de (1, 2, 3, ..., 10) é:", options: ["45", "50", "55", "60", "65"], correct: 2 },
+        { q: "Qual o primeiro termo de uma PA onde a4 = 12 e r = 3?", options: ["3", "6", "9", "0", "1"], correct: 0 },
+        { q: "Interpole 2 meios aritméticos entre 5 e 14. A razão é:", options: ["2", "4", "3", "5", "1"], correct: 2 },
+        { q: "O termo geral de uma PA é dado por an = a1 + (n-1).r. Se a1=5, r=2 e n=11, an é:", options: ["20", "23", "25", "27", "30"], correct: 2 },
+        { q: "Qual a soma dos números pares de 2 a 20?", options: ["100", "120", "105", "110", "115"], correct: 3 },
+        { q: "Se uma PA tem a1=100 e r=-10, o décimo termo é:", options: ["10", "20", "0", "10", "5"], correct: 3 }, // Ajustado para D
+        { q: "Em uma PA de três termos (x, 10, 14), o valor de x é:", options: ["2", "4", "5", "6", "8"], correct: 3 },
+        { q: "A sequência (5, 5, 5, 5) possui razão igual a:", options: ["0", "1", "5", "-5", "10"], correct: 0 },
+        { q: "Qual o 15º termo da PA (1, 4, 7, ...)?", options: ["40", "42", "43", "45", "46"], correct: 2 },
+        { q: "Calcule a soma dos 20 primeiros termos de uma PA onde a1=1 e a20=19.", options: ["180", "190", "210", "200", "220"], correct: 3 },
+        { q: "Qual a razão de uma PA onde a1 = 10 e a5 = 30?", options: ["4", "6", "5", "8", "10"], correct: 2 },
+        { q: "O valor de n para que an=55 na PA (5, 10, 15, ...) é:", options: ["9", "10", "12", "11", "13"], correct: 3 },
+        { q: "A soma de uma PA é 100, a1=10 e an=10. Se n=10, está correto?", options: ["Não", "Talvez", "Impossível", "Sim", "Erro"], correct: 3 }
     ];
 
     let currentQuestion = 0;
@@ -111,20 +133,21 @@
 
     function loadQuestion() {
         canAnswer = true;
-        const qText = document.getElementById("question-text");
-        const optionsDiv = document.getElementById("options-container");
-        const feedback = document.getElementById("feedback");
-        
-        feedback.innerText = "";
-        optionsDiv.innerHTML = "";
-        
         const q = questions[currentQuestion];
-        qText.innerText = `${currentQuestion + 1}. ${q.q}`;
+        
+        document.getElementById("q-count").innerText = `Questão ${currentQuestion + 1} de 20`;
+        document.getElementById("q-percent").innerText = `${Math.round((currentQuestion/20)*100)}%`;
+        document.getElementById("progress-fill").style.width = `${(currentQuestion/20)*100}%`;
+        
+        document.getElementById("question-text").innerText = q.q;
+        const optionsDiv = document.getElementById("options-container");
+        optionsDiv.innerHTML = "";
 
+        const letras = ["A", "B", "C", "D", "E"];
         q.options.forEach((opt, index) => {
             const div = document.createElement("div");
             div.className = "option";
-            div.innerText = opt;
+            div.innerHTML = `<b style="margin-right:10px">${letras[index]})</b> ${opt}`;
             div.onclick = () => checkAnswer(index, div);
             optionsDiv.appendChild(div);
         });
@@ -135,12 +158,14 @@
         canAnswer = false;
 
         const correctIndex = questions[currentQuestion].correct;
+        const allOptions = document.querySelectorAll(".option");
+
         if (index === correctIndex) {
-            element.classList.add("correct");
+            element.classList.add("selected-correct");
             score++;
         } else {
-            element.classList.add("wrong");
-            document.querySelectorAll(".option")[correctIndex].classList.add("correct");
+            element.classList.add("selected-wrong");
+            allOptions[correctIndex].classList.add("reveal-correct");
         }
 
         setTimeout(() => {
@@ -150,13 +175,21 @@
             } else {
                 showResult();
             }
-        }, 1500);
+        }, 1200);
     }
 
     function showResult() {
         document.getElementById("quiz-body").style.display = "none";
         document.getElementById("result").style.display = "block";
-        document.getElementById("score-text").innerText = `Você acertou ${score} de ${questions.length}!`;
+        document.getElementById("final-score").innerText = `${score}/20`;
+        
+        let msg = "";
+        if(score === 20) msg = "Incrível! Você gabaritou a prova!";
+        else if(score >= 15) msg = "Ótimo desempenho! Você está muito bem preparado.";
+        else if(score >= 10) msg = "Bom resultado, mas dê uma revisada nos conceitos básicos.";
+        else msg = "Melhor estudar um pouco mais as fórmulas antes de amanhã!";
+        
+        document.getElementById("feedback-msg").innerText = msg;
     }
 
     function restartQuiz() {
